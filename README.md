@@ -1,12 +1,20 @@
 # Room Reservation API
 
-A REST API for managing meeting rooms and their reservations.
+## Algemene beschrijving
 
-## Local development
+Deze applicatie wordt door NOVI beschikbaar gesteld voor de integrale eindopdracht van de leerlijn DevOps. De applicatie is een REST API voor het beheren en reserveren van vergaderruimtes en maakt gebruik van een PostgreSQL-database voor persistente gegevensopslag.
 
-Requirements: Python 3.12 and PostgreSQL 16.
+Voor de integrale eindopdracht kun je gebruikmaken van deze applicatie om zelfstandig een geautomatiseerd software-deliveryproces te ontwerpen, realiseren en evalueren. Hierbij volg je de eisen en instructies zoals beschreven in de eindopdracht.
 
-Create and activate a virtual environment:
+De applicatie is ontwikkeld in Python met behulp van FastAPI, SQLAlchemy en Pydantic. Voor het beheren van het databaseschema wordt gebruikgemaakt van Alembic. De applicatie is voorzien van unit- en integratietesten die met Pytest kunnen worden uitgevoerd.
+
+## De applicatie lokaal uitvoeren
+
+Voor het lokaal uitvoeren van de applicatie heb je Python 3.12 en PostgreSQL 16 nodig.
+
+### 1. Afhankelijkheden installeren
+
+Maak vanuit de projectmap een virtuele Python-omgeving aan, activeer deze en installeer de benodigde afhankelijkheden:
 
 ```bash
 python -m venv .venv
@@ -14,9 +22,17 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
+Wanneer je Windows PowerShell gebruikt, activeer je de virtuele omgeving met het volgende commando:
 
-Using a local PostgreSQL administrator account, run the following SQL commands once, in autocommit mode:
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Voer daarna het installatiecommando uit.
+
+### 2. Database inrichten
+
+Voer de onderstaande SQL-commando's eenmalig uit met een lokaal PostgreSQL-beheerdersaccount. Zorg ervoor dat autocommit is ingeschakeld.
 
 ```sql
 CREATE ROLE reservation_dev LOGIN PASSWORD 'local-dev-password';
@@ -24,42 +40,46 @@ CREATE DATABASE reservations OWNER reservation_dev;
 CREATE DATABASE reservations_test OWNER reservation_dev;
 ```
 
-Use these credentials only on your local development database.
+Gebruik deze inloggegevens uitsluitend voor je lokale ontwikkelomgeving.
 
-From the project directory, apply the initial migration and start the API:
+### 3. Applicatie starten
+
+Voer vanuit de projectmap de initiële databasemigratie uit en start de applicatie:
 
 ```bash
 alembic upgrade head
 python run.py
 ```
 
-Interactive API documentation: http://127.0.0.1:8000/docs
+De interactieve API-documentatie is beschikbaar via [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs). Via deze documentatie kun je de beschikbare endpoints raadplegen en uitvoeren.
 
-## Tests
+## Testen uitvoeren
 
-Run from the project directory:
+De applicatie bevat zeven unittesten en zes integratietesten. De unittesten controleren de businesslogica van de applicatie. De integratietesten controleren de werking van de API en de interactie met de PostgreSQL-database.
+
+Voer de onderstaande commando's uit vanuit de projectmap om de testen uit te voeren:
 
 ```bash
 python -m pytest tests/unit
 python -m pytest tests/integration
 ```
 
-Integration tests use the separate local `reservations_test` database and recreate its application tables. Do not store valuable data in that database.
+De integratietesten maken gebruik van de afzonderlijke lokale testdatabase `reservations_test`. De tabellen van de applicatie worden tijdens het uitvoeren van de integratietesten opnieuw aangemaakt. Sla daarom geen gegevens op in deze database die je wilt behouden.
 
-## API
+## API-endpoints
 
-| Method | Path | Description |
+| HTTP-methode | Endpoint | Functionaliteit |
 | --- | --- | --- |
-| GET | /rooms | List rooms |
-| GET | /rooms/{id} | Get a room |
-| POST | /rooms | Create a room |
-| PATCH | /rooms/{id} | Update a room |
-| GET | /reservations | List reservations |
-| GET | /reservations/{id} | Get a reservation |
-| POST | /reservations | Create a reservation |
-| DELETE | /reservations/{id} | Cancel a reservation |
+| GET | /rooms | Vergaderruimtes ophalen |
+| GET | /rooms/{id} | Een specifieke vergaderruimte ophalen |
+| POST | /rooms | Een vergaderruimte toevoegen |
+| PATCH | /rooms/{id} | Een vergaderruimte wijzigen |
+| GET | /reservations | Reserveringen ophalen |
+| GET | /reservations/{id} | Een specifieke reservering ophalen |
+| POST | /reservations | Een reservering aanmaken |
+| DELETE | /reservations/{id} | Een reservering annuleren |
 
-Example room:
+### Voorbeeld van een vergaderruimte
 
 ```json
 {
@@ -69,7 +89,9 @@ Example room:
 }
 ```
 
-Example reservation (replace the room ID with the ID of an existing room):
+### Voorbeeld van een reservering
+
+Gebruik voor `room_id` het ID van een bestaande vergaderruimte.
 
 ```json
 {
@@ -81,6 +103,12 @@ Example reservation (replace the room ID with the ID of an existing room):
 }
 ```
 
-Reservation times must include a timezone. Reservations must have a positive duration, fit the room capacity, and not overlap another reservation for the same room. Inactive rooms cannot be reserved.
+Bij het aanmaken van een reservering gelden de volgende regels:
 
-Use fictional room names and reservation titles.
+- De begin- en eindtijd zijn voorzien van een tijdzone.
+- De eindtijd ligt na de begintijd.
+- Het aantal deelnemers is positief en overschrijdt de capaciteit van de vergaderruimte niet.
+- Reserveringen voor dezelfde vergaderruimte mogen elkaar niet overlappen.
+- Alleen bestaande en actieve vergaderruimtes kunnen worden gereserveerd.
+
+Maak bij het gebruiken en testen van de applicatie uitsluitend gebruik van fictieve gegevens.

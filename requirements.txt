@@ -5,4 +5,4 @@ psycopg[binary]
 alembic
 pydantic
 pytest
-httpx
+httpx2

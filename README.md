@@ -10,37 +10,69 @@ De applicatie is ontwikkeld in Python met behulp van FastAPI, SQLAlchemy en Pyda
 
 ## De applicatie lokaal uitvoeren
 
-Voor het lokaal uitvoeren van de applicatie heb je Python 3.12 en PostgreSQL 16 nodig.
+Voor het lokaal uitvoeren van de applicatie wordt gebruikgemaakt van de volgende software:
+
+- Python 3.12 of hoger;
+- PostgreSQL 16 of hoger;
+- pgAdmin (aanbevolen voor het inrichten en beheren van de PostgreSQL-database).
+
+De applicatie is ook uitgevoerd met Python 3.14 en PostgreSQL 18.
+
+### Ontwikkelomgeving
+
+Voor het werken met de applicatie wordt PyCharm aanbevolen. Je mag ook gebruikmaken van een andere ontwikkelomgeving, zoals Visual Studio Code of IntelliJ IDEA.
+
+Wanneer je gebruikmaakt van PyCharm, kun je de aangemaakte virtuele Python-omgeving (`.venv`) als Python-interpreter voor het project instellen.
+
+Controleer bij het openen van een nieuwe terminal of de virtuele omgeving actief is. Indien dit niet het geval is, activeer je deze opnieuw met het bij jouw besturingssysteem behorende activatiecommando uit stap 1.
 
 ### 1. Afhankelijkheden installeren
 
-Maak vanuit de projectmap een virtuele Python-omgeving aan, activeer deze en installeer de benodigde afhankelijkheden:
+Maak vanuit de projectmap een virtuele Python-omgeving aan, activeer deze en installeer de benodigde afhankelijkheden.
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-Wanneer je Windows PowerShell gebruikt, activeer je de virtuele omgeving met het volgende commando:
+**Windows (PowerShell)**
 
 ```powershell
-.venv\Scripts\Activate.ps1
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-Voer daarna het installatiecommando uit.
+**macOS en Linux**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
 
 ### 2. Database inrichten
 
-Voer de onderstaande SQL-commando's eenmalig uit met een lokaal PostgreSQL-beheerdersaccount. Zorg ervoor dat autocommit is ingeschakeld.
+Voor het inrichten van de database kun je gebruikmaken van pgAdmin.
+
+1. Open pgAdmin en maak met een lokaal PostgreSQL-beheerdersaccount verbinding met je PostgreSQL-server.
+2. Zoek onder **Databases** de database `postgres`.
+3. Klik met de rechtermuisknop op deze database en selecteer **Query Tool**.
+4. Zorg ervoor dat autocommit is ingeschakeld.
+5. Voer de onderstaande SQL-commando's eenmalig en één voor één uit. Selecteer telkens uitsluitend het betreffende commando in de Query Tool voordat je het uitvoert.
 
 ```sql
 CREATE ROLE reservation_dev LOGIN PASSWORD 'local-dev-password';
+```
+
+```sql
 CREATE DATABASE reservations OWNER reservation_dev;
+```
+
+```sql
 CREATE DATABASE reservations_test OWNER reservation_dev;
 ```
 
-Gebruik deze inloggegevens uitsluitend voor je lokale ontwikkelomgeving.
+Voer de commando's afzonderlijk uit, aangezien PostgreSQL het aanmaken van databases binnen een transactieblok niet toestaat.
+
+Klik vervolgens met de rechtermuisknop op **Databases** en selecteer **Refresh**. De databases `reservations` en `reservations_test` zijn nu zichtbaar.
+
+Gebruik de bovenstaande inloggegevens uitsluitend voor je lokale ontwikkelomgeving.
 
 ### 3. Applicatie starten
 
